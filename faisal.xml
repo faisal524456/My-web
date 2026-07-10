@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <title>সম্পূর্ণ স্যালারি ট্র্যাকার</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 p-5">
+
+<div class="max-w-full mx-auto bg-white p-6 rounded shadow">
+    <div class="flex justify-between items-center mb-6">
+        <h2 class="text-2xl font-bold">বেতন ট্র্যাকিং শিট</h2>
+        <button onclick="document.getElementById('modal').classList.remove('hidden')" class="bg-green-600 text-white px-4 py-2 rounded">নতুন কর্মচারী যোগ করুন</button>
+    </div>
+    
+    <div class="overflow-x-auto">
+        <table class="w-full border-collapse border border-gray-300 text-sm">
+            <thead>
+                <tr class="bg-gray-200">
+                    <th class="border p-2">নাম</th>
+                    <th class="border p-2">মোবাইল</th>
+                    <th class="border p-2">জানু</th><th class="border p-2">ফেব্রু</th><th class="border p-2">মার্চ</th>
+                    <th class="border p-2">এপ্রিল</th><th class="border p-2">মে</th><th class="border p-2">জুন</th>
+                    <th class="border p-2">জুলাই</th><th class="border p-2">আগস্ট</th><th class="border p-2">সেপ্টে</th>
+                    <th class="border p-2">অক্টো</th><th class="border p-2">নভে</th><th class="border p-2">ডিসে</th>
+                    <th class="border p-2">মোট বেতন</th>
+                    <th class="border p-2">অ্যাকশন</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+        </table>
+    </div>
+</div>
+
+<div id="modal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center">
+    <div class="bg-white p-6 rounded w-96">
+        <h2 class="text-xl mb-4 font-bold">নতুন এন্ট্রি</h2>
+        <input type="text" id="name" placeholder="নাম" class="w-full border p-2 mb-2">
+        <input type="text" id="mobile" placeholder="মোবাইল" class="w-full border p-2 mb-2">
+        <input type="number" id="amount" placeholder="মাসিক বেতন" class="w-full border p-2 mb-4">
+        <button onclick="addData()" class="bg-blue-600 text-white w-full py-2">সেভ করুন</button>
+    </div>
+</div>
+
+<script>
+    let months = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+    let dataList = JSON.parse(localStorage.getItem('salaryData')) || [];
+
+    function addData() {
+        let name = document.getElementById('name').value;
+        let mobile = document.getElementById('mobile').value;
+        let amount = document.getElementById('amount').value;
+        if(name && mobile && amount) {
+            let entry = { name, mobile, amount, status: {} };
+            months.forEach(m => entry.status[m] = 'Pending');
+            dataList.push(entry);
+            saveAndRender();
+            document.getElementById('modal').classList.add('hidden');
+        }
+    }
+
+    function toggleStatus(row, month) {
+        dataList[row].status[month] = dataList[row].status[month] === 'Paid' ? 'Pending' : 'Paid';
+        saveAndRender();
+    }
+
+    function saveAndRender() {
+        localStorage.setItem('salaryData', JSON.stringify(dataList));
+        let tbody = document.getElementById('tableBody');
+        tbody.innerHTML = '';
+        dataList.forEach((item, index) => {
+            let row = `<tr class="text-center border-b">
+                <td class="border p-2">${item.name}</td>
+                <td class="border p-2">${item.mobile}</td>`;
+            months.forEach(m => {
+                row += `<td class="border p-1"><button onclick="toggleStatus(${index}, '${m}')" class="${item.status[m] === 'Paid' ? 'text-green-600' : 'text-red-500'} font-bold">${item.status[m] === 'Paid' ? '✓' : '✗'}</button></td>`;
+            });
+            row += `<td class="border p-2 font-bold">${item.amount}</td>
+                    <td class="border p-2"><button onclick="deleteData(${index})" class="text-gray-500">মুছুন</button></td></tr>`;
+            tbody.innerHTML += row;
+        });
+    }
+
+    function deleteData(index) {
+        dataList.splice(index, 1);
+        saveAndRender();
+    }
+
+    saveAndRender();
+</script>
+</body>
+</html>
